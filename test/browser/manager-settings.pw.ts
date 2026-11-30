@@ -1,0 +1,31 @@
+import { expect, test } from '@playwright/test';
+import { loginAsManager } from './workflow-helpers.js';
+
+test('manager validates and changes the password and can log in after reload', async ({ page }) => {
+  await page.goto('/');
+  await loginAsManager(page);
+  await page.locator('#btn-admin-settings').click();
+  await page.locator('#btn-change-password').click();
+  await expect(page.locator('#settings-message')).toHaveText('All fields are required');
+  await page.locator('#current-password-input').fill('wrong');
+  await page.locator('#new-password-input').fill('new-password');
+  await page.locator('#confirm-password-input').fill('different');
+  await page.locator('#btn-change-password').click();
+  await expect(page.locator('#settings-message')).toHaveText('New passwords do not match');
+  await page.locator('#confirm-password-input').fill('new-password');
+  await page.locator('#btn-change-password').click();
+  await expect(page.locator('#settings-message')).toHaveText('Current password is incorrect');
+  await page.locator('#current-password-input').fill('123456');
+  await page.locator('#btn-change-password').click();
+  await expect(page.locator('#settings-message')).toHaveText('Password changed successfully');
+  await expect(page.locator('#settings-message')).toHaveCount(0);
+  await page.locator('#btn-logout').click();
+  await page.reload();
+  await page.locator('#btn-admin-mode').click();
+  await page.locator('#admin-password-input').fill('123456');
+  await page.locator('#btn-admin-login').click();
+  await expect(page.locator('#admin-password-error')).toHaveText('Incorrect password');
+  await page.locator('#admin-password-input').fill('new-password');
+  await page.locator('#btn-admin-login').click();
+  await expect(page.locator('#btn-admin-configuration')).toBeVisible();
+});

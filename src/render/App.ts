@@ -34,6 +34,10 @@ import { advanceQuestionSetRun, refreshQuestionSetTimer, renderUserQuestionSetVi
 import { Navigation } from './Navigation.js';
 import { AdminPasswordModal } from './AdminPasswordModal.js';
 import { AboutModal } from './AboutModal.js';
+import {
+  getContributorGroups, saveContributorGroups, resetContributorGroups,
+  exportContributorGroupsJson, type Contributor,
+} from '../services/AboutService.js';
 import { AdminSettingsModal } from './AdminSettingsModal.js';
 import { openNewLayoutModal, closeNewLayoutModal } from '../state/configurationState.js';
 import { createNewEmptyLayout, getCurrentEditingLayout, setCurrentEditingLayout } from '../state/layoutState.js';
@@ -172,6 +176,9 @@ export function App(): void {
     let selectedSearchKey: string | null = null;
     let layoutSearchOpen = false;
     let showAboutModal = false;
+    let aboutEditing = false;
+    let aboutEditTarget: { group: number; person: number } | null = null;
+    let aboutAdding = false;
 
     initializeAuth();
     render();
@@ -360,7 +367,13 @@ export function App(): void {
         }
 
         if (showAboutModal && mode === 'home') {
-            html += AboutModal();
+            html += AboutModal({
+                groups: getContributorGroups(),
+                canEdit: isAdmin,
+                isEditing: aboutEditing && isAdmin,
+                editing: aboutEditTarget,
+                isAdding: aboutAdding,
+            });
         }
 
         app.innerHTML = html;
@@ -483,6 +496,9 @@ export function App(): void {
         const aboutOverlay = document.getElementById('about-modal-overlay');
         const closeAbout = () => {
             showAboutModal = false;
+            aboutEditing = false;
+            aboutEditTarget = null;
+            aboutAdding = false;
             render();
             document.getElementById('btn-about')?.focus();
         };
@@ -492,6 +508,123 @@ export function App(): void {
         });
         aboutOverlay?.addEventListener('keydown', event => {
             if (event.key === 'Escape') closeAbout();
+        });
+
+        // About panel editing (admin only). Edits are saved to this browser; Export JSON produces a file for src/data/about.json.
+        const readAboutPersonForm = (prefix: string): Contributor | null => {
+            const value = (field: string) =>
+                (document.getElementById(`${prefix}-${field}`) as HTMLInputElement | HTMLTextAreaElement | null)?.value.trim() ?? '';
+            const person = { name: value('name'), role: value('role'), description: value('description') };
+            if (!person.name || !person.role) {
+                alert('Name and role are required.');
+                return null;
+            }
+            return person;
+        };
+
+        document.getElementById('btn-edit-about')?.addEventListener('click', () => {
+            aboutEditing = true;
+            render();
+        });
+
+        document.getElementById('btn-done-about')?.addEventListener('click', () => {
+            aboutEditing = false;
+            aboutEditTarget = null;
+            aboutAdding = false;
+            render();
+        });
+
+        document.querySelectorAll<HTMLButtonElement>('.about-edit-person').forEach(button => {
+            button.addEventListener('click', () => {
+                aboutEditTarget = { group: Number(button.dataset.group), person: Number(button.dataset.person) };
+                aboutAdding = false;
+                render();
+                document.getElementById('about-edit-name')?.focus();
+            });
+        });
+
+        document.querySelectorAll<HTMLButtonElement>('.about-delete-person').forEach(button => {
+            button.addEventListener('click', () => {
+                const groups = getContributorGroups();
+                const personIndex = Number(button.dataset.person);
+                const group = groups[Number(button.dataset.group)];
+                const person = group?.people[personIndex];
+                if (!group || !person || person.permanent || !confirm(`Remove ${person.name} from the About panel?`)) return;
+                group.people.splice(personIndex, 1);
+                saveContributorGroups(groups);
+                aboutEditTarget = null;
+                render();
+            });
+        });
+
+        document.getElementById('btn-save-about-person')?.addEventListener('click', () => {
+            const person = readAboutPersonForm('about-edit');
+            if (!person || !aboutEditTarget) return;
+            const groups = getContributorGroups();
+            const group = groups[aboutEditTarget.group];
+            if (!group) return;
+            const existing = group.people[aboutEditTarget.person];
+            if (!existing) return;
+            group.people[aboutEditTarget.person] = { ...existing, ...person };
+            saveContributorGroups(groups);
+            aboutEditTarget = null;
+            render();
+        });
+
+        document.getElementById('btn-cancel-about-person')?.addEventListener('click', () => {
+            aboutEditTarget = null;
+            render();
+        });
+
+        document.getElementById('btn-add-about-person')?.addEventListener('click', () => {
+            aboutAdding = true;
+            aboutEditTarget = null;
+            render();
+            document.getElementById('about-add-group')?.focus();
+        });
+
+        // Choosing a category unlocks the name/role/description fields.
+        const aboutAddGroup = document.getElementById('about-add-group') as HTMLSelectElement | null;
+        aboutAddGroup?.addEventListener('change', () => {
+            const fields = document.getElementById('about-add-fields') as HTMLFieldSetElement | null;
+            const saveButton = document.getElementById('btn-save-new-about-person') as HTMLButtonElement | null;
+            if (fields) fields.disabled = false;
+            if (saveButton) saveButton.disabled = false;
+            document.getElementById('about-add-name')?.focus();
+        });
+
+        document.getElementById('btn-save-new-about-person')?.addEventListener('click', () => {
+            const groups = getContributorGroups();
+            const group = groups[Number(aboutAddGroup?.value)];
+            const person = readAboutPersonForm('about-add');
+            if (!group || !person) return;
+            group.people.push(person);
+            saveContributorGroups(groups);
+            aboutAdding = false;
+            render();
+        });
+
+        document.getElementById('btn-cancel-new-about-person')?.addEventListener('click', () => {
+            aboutAdding = false;
+            render();
+        });
+
+        document.getElementById('btn-export-about')?.addEventListener('click', () => {
+            const blob = new Blob([exportContributorGroupsJson(getContributorGroups())], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'about.json';
+            link.click();
+            URL.revokeObjectURL(url);
+        });
+
+        document.getElementById('btn-reset-about')?.addEventListener('click', () => {
+            if (!confirm('Discard your About panel edits and go back to the saved about.json?')) return;
+            resetContributorGroups();
+            aboutEditTarget = null;
+            aboutAdding = false;
+            render();
         });
 
         if (btnBack) {

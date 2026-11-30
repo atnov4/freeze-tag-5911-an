@@ -4,6 +4,7 @@ import {
   submitQuestionSetAnswer, toggleUserQuestionSetBox, toggleUserQuestionSetRack,
 } from '../../src/render/QuestionSetRunView.js';
 import { deleteQuestionSet, saveQuestionSet } from '../../src/services/QuestionSetService.js';
+import { getAttempts } from '../../src/services/AttemptHistoryService.js';
 import { deleteLayout, saveLayout } from '../../src/services/StorageService.js';
 import { element, makeLayout, makeQuestionSet, parseView } from '../helpers/questionSets.js';
 
@@ -107,6 +108,49 @@ describe('Training answer checking and scoring', () => {
     submitQuestionSetAnswer('layout-1-position-1');
     advanceQuestionSetRun();
     expect(renderUserQuestionSetView('set-1')).toBe(complete);
+  });
+
+  it('records progress after each correct answer', () => {
+    submitQuestionSetAnswer('layout-1-rack-1');
+    expect(getAttempts()).toHaveLength(1);
+    expect(getAttempts()[0]).toMatchObject({
+      outcome: 'completed', score: 1, totalQuestions: 3,
+      questions: [expect.objectContaining({ questionId: 'q-rack', targetType: 'rack' })],
+    });
+    advanceQuestionSetRun();
+    submitQuestionSetAnswer('layout-1-box-1');
+    expect(getAttempts()).toHaveLength(2);
+    expect(getAttempts()[0]).toMatchObject({
+      outcome: 'completed', score: 2, totalQuestions: 3,
+      questions: [
+        expect.objectContaining({ questionId: 'q-rack', targetType: 'rack' }),
+        expect.objectContaining({ questionId: 'q-box', targetType: 'box' }),
+      ],
+    });
+    advanceQuestionSetRun();
+    submitQuestionSetAnswer('layout-1-position-1');
+    expect(getAttempts()).toHaveLength(3);
+    expect(getAttempts()[0]).toMatchObject({
+      outcome: 'completed', score: 3, totalQuestions: 3,
+      questions: [
+        expect.objectContaining({ questionId: 'q-rack', targetType: 'rack' }),
+        expect.objectContaining({ questionId: 'q-box', targetType: 'box' }),
+        expect.objectContaining({ questionId: 'q-sample', targetType: 'sample' }),
+      ],
+    });
+    submitQuestionSetAnswer('layout-1-position-1');
+    advanceQuestionSetRun();
+    advanceQuestionSetRun();
+    expect(getAttempts()).toHaveLength(3);
+  });
+
+  it('retains earlier progress when a later question reaches three misses', () => {
+    submitQuestionSetAnswer('layout-1-rack-1');
+    advanceQuestionSetRun();
+    for (let miss = 0; miss < 3; miss++) submitQuestionSetAnswer('layout-1-box-2');
+    expect(getAttempts()).toHaveLength(2);
+    expect(getAttempts()[0]).toMatchObject({ outcome: 'failed-misses', score: 1, totalQuestions: 3 });
+    expect(getAttempts()[1]).toMatchObject({ outcome: 'completed', score: 1, totalQuestions: 3 });
   });
 
   it('clears score, feedback, misses, and results on restart or when starting another set', () => {

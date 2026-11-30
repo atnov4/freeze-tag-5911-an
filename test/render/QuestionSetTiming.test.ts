@@ -65,7 +65,9 @@ describe('Training timing', () => {
     expect(feedback()).not.toContain('Time so far');
     expect(score()).toContain('Score: 0 / 3 · Misses: 0 / 3');
     expect(timer()).toBe('3:00');
+    expect(getAttempts()).toHaveLength(2);
     expect(getAttempts()[0]).toMatchObject({ outcome: 'failed-time', totalTimeMs: 180_000 });
+    expect(getAttempts()[1]).toMatchObject({ outcome: 'completed', score: 1 });
   });
 
   it('shows non-zero elapsed time in the feedback area after an answer', () => {

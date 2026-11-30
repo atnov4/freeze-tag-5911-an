@@ -499,6 +499,51 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   font-size: 15px;
 }
 
+/* About panel edit mode. */
+.about-toolbar,
+.about-edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.about-add-form {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--surface-raised);
+}
+
+.about-add-form h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+.about-add-form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.about-add-form fieldset:disabled {
+  opacity: 0.5;
+}
+
+.about-person-form label,
+.about-add-form label {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+.about-person-form :is(input, textarea),
+.about-add-form :is(input, select, textarea) {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+}
+
 :is(#btn-configuration, #btn-admin-mode, #btn-about, #btn-admin-configuration,
     #btn-freezer-layouts, #btn-admin-login, #btn-change-password,
     .btn-save, #btn-create-new, #btn-home, #btn-admin-settings, #btn-logout,
@@ -946,6 +991,7 @@ button.layout-slot {
   min-width: 0;
   margin-top: 16px;
   text-align: left;
+  overflow-x: auto;
 }
 
 .freezer-editor .box-details h5 {
@@ -954,9 +1000,9 @@ button.layout-slot {
 }
 
 .freezer-editor .box-positions-grid {
-  width: min(100%, 520px);
+  width: max(100%, 376px);
   display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-columns: repeat(9, minmax(40px, 1fr));
   gap: 2px;
 }
 
