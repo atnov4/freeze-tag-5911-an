@@ -1,0 +1,29 @@
+[
+  {
+    "heading": "Course Instructor",
+    "people": [
+      { "name": "Dauntrica Woods", "role": "Course Instructor", "description": "CSE 5911 Capstone: Software Applications instructor", "permanent": true }
+    ]
+  },
+  {
+    "heading": "Sponsor",
+    "people": [
+      { "name": "Andrew Frueh", "role": "Project Sponsor", "description": "College of Nursing faculty member and Freeze Tag project sponsor.", "permanent": true }
+    ]
+  },
+  {
+    "heading": "Subject Matter Experts",
+    "people": [
+      { "name": "Abeir Khalid", "role": "Lab Manager", "description": "College of Nursing Research Associate", "permanent": true },
+      { "name": "Erik Ferrin", "role": "Lab Manager", "description": "College of Nursing Senior Research Associate", "permanent": true }
+    ]
+  },
+  {
+    "heading": "Developers",
+    "people": [
+      { "name": "Jehona Babatinca", "role": "Developer", "description": "Computer Science and Engineering senior student at The Ohio State University.", "permanent": true },
+      { "name": "Mohamad Khawanda", "role": "Developer", "description": "Computer Science and Engineering senior student at The Ohio State University.", "permanent": true },
+      { "name": "Adam Novak", "role": "Developer", "description": "Computer Science and Engineering senior student at The Ohio State University.", "permanent": true }
+    ]
+  }
+]
