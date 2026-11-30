@@ -52,7 +52,8 @@ Run unit and integration tests with `npm test -- --run`.
 
 For browser regression tests, install Chromium once with
 `npx playwright install chromium`, then run `npm run test:browser`.
-The runner starts the app automatically and checks the training workflow,
-Ohio State theme, physical freezer grids, saved colors, and page overflow in
-light and dark mode at 360px and 1100px. To use an installed Chrome or Edge
-instead, set `PLAYWRIGHT_CHANNEL` to `chrome` or `msedge`.
+The runner starts the app automatically and checks question-set and tutorial
+training, manager settings, layout editing, bulk fill, JSON download/upload,
+PDF print layouts, search, themes, and physical grids in light and dark mode
+at 360px and 1100px. To use an installed Chrome or Edge instead, set
+`PLAYWRIGHT_CHANNEL` to `chrome` or `msedge`.
