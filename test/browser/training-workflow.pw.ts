@@ -84,7 +84,11 @@ test('manager creates a set and student completes it with mistakes and recorded 
   await expect(page.locator('#question-set-completion')).toContainText('3 misses');
   await page.locator('#btn-question-set-change').click();
   await page.locator('#btn-user-history').click();
-  await expect(page.locator('.history-list > li')).toHaveCount(1);
+  const historyEntries = page.locator('.history-list > li');
+  await expect(historyEntries).toHaveCount(3);
+  await expect(historyEntries.nth(0)).toContainText('3/3');
+  await expect(historyEntries.nth(1)).toContainText('2/3');
+  await expect(historyEntries.nth(2)).toContainText('1/3');
   await expect(page.locator('.history-list')).toContainText('Browser orientation');
   await expect(page.locator('.history-list')).toContainText('Completed');
 });

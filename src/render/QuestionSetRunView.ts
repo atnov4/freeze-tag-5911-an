@@ -161,10 +161,8 @@ export function submitQuestionSetAnswer(targetId: string): void {
     }
     if (outcome) {
         results.push({ questionId: question.id, outcome, misses, timeMs: lastAnswerMs ?? 0 });
-        if (questionSet && activeQuestionIndex === questionSet.questions.length - 1) {
-            frozenRemainingMs = getQuestionSetRemainingMs();
-            recordAttempt('completed');
-        }
+        if (questionSet && activeQuestionIndex === questionSet.questions.length - 1) frozenRemainingMs = getQuestionSetRemainingMs();
+        recordAttempt('completed');
         // Reveal nested answers even if the user was searching a different rack or box.
         expandedRackId = target.rackId;
         expandedBoxId = target.boxId;

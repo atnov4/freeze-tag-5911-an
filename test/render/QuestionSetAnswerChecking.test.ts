@@ -110,14 +110,26 @@ describe('Training answer checking and scoring', () => {
     expect(renderUserQuestionSetView('set-1')).toBe(complete);
   });
 
-  it('records one completed attempt only after the final answer', () => {
+  it('records progress after each correct answer', () => {
     submitQuestionSetAnswer('layout-1-rack-1');
+    expect(getAttempts()).toHaveLength(1);
+    expect(getAttempts()[0]).toMatchObject({
+      outcome: 'completed', score: 1, totalQuestions: 3,
+      questions: [expect.objectContaining({ questionId: 'q-rack', targetType: 'rack' })],
+    });
     advanceQuestionSetRun();
     submitQuestionSetAnswer('layout-1-box-1');
-    expect(getAttempts()).toEqual([]);
+    expect(getAttempts()).toHaveLength(2);
+    expect(getAttempts()[0]).toMatchObject({
+      outcome: 'completed', score: 2, totalQuestions: 3,
+      questions: [
+        expect.objectContaining({ questionId: 'q-rack', targetType: 'rack' }),
+        expect.objectContaining({ questionId: 'q-box', targetType: 'box' }),
+      ],
+    });
     advanceQuestionSetRun();
     submitQuestionSetAnswer('layout-1-position-1');
-    expect(getAttempts()).toHaveLength(1);
+    expect(getAttempts()).toHaveLength(3);
     expect(getAttempts()[0]).toMatchObject({
       outcome: 'completed', score: 3, totalQuestions: 3,
       questions: [
@@ -129,15 +141,16 @@ describe('Training answer checking and scoring', () => {
     submitQuestionSetAnswer('layout-1-position-1');
     advanceQuestionSetRun();
     advanceQuestionSetRun();
-    expect(getAttempts()).toHaveLength(1);
+    expect(getAttempts()).toHaveLength(3);
   });
 
-  it('records only the failed attempt when a later question reaches three misses', () => {
+  it('retains earlier progress when a later question reaches three misses', () => {
     submitQuestionSetAnswer('layout-1-rack-1');
     advanceQuestionSetRun();
     for (let miss = 0; miss < 3; miss++) submitQuestionSetAnswer('layout-1-box-2');
-    expect(getAttempts()).toHaveLength(1);
+    expect(getAttempts()).toHaveLength(2);
     expect(getAttempts()[0]).toMatchObject({ outcome: 'failed-misses', score: 1, totalQuestions: 3 });
+    expect(getAttempts()[1]).toMatchObject({ outcome: 'completed', score: 1, totalQuestions: 3 });
   });
 
   it('clears score, feedback, misses, and results on restart or when starting another set', () => {
