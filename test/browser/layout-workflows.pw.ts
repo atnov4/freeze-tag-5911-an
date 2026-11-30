@@ -166,6 +166,14 @@ test('manager renames and removes rack, box, sample, and shelf items', async ({ 
   await page.getByRole('button', { name: 'Save name' }).click();
   await expect(page.locator('#btn-toggle-box-layout-1-box-1')).toContainText('Renamed box');
   await page.locator('#btn-toggle-box-layout-1-box-1').click();
+  const rename = page.locator('#btn-rename-sample-layout-1-sample');
+  const remove = page.locator('#btn-remove-sample-layout-1-position-1');
+  const renameBounds = await rename.boundingBox();
+  const removeBounds = await remove.boundingBox();
+  expect(renameBounds).not.toBeNull();
+  expect(removeBounds).not.toBeNull();
+  expect(renameBounds!.x + renameBounds!.width).toBeLessThanOrEqual(removeBounds!.x);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   await page.locator('#btn-rename-sample-layout-1-sample').click();
   await page.getByLabel('Sample name').fill('Renamed serum');
   await page.getByRole('button', { name: 'Save name' }).click();

@@ -946,6 +946,7 @@ button.layout-slot {
   min-width: 0;
   margin-top: 16px;
   text-align: left;
+  overflow-x: auto;
 }
 
 .freezer-editor .box-details h5 {
@@ -954,9 +955,9 @@ button.layout-slot {
 }
 
 .freezer-editor .box-positions-grid {
-  width: min(100%, 520px);
+  width: max(100%, 376px);
   display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-columns: repeat(9, minmax(40px, 1fr));
   gap: 2px;
 }
 
